@@ -331,7 +331,10 @@ IDs are permanent (sessions and presets store them). Version 1 for all.
 - **The decay stairs** (top centre, `DecayStairs`): RT60 against frequency as
   a staircase, one step per third of an octave, stone at the bottom turning
   gold as it rises; each tread lit. Damping lowers the right of the flight,
-  Bass the left, Decay the whole. Above it, the light: a glow that follows
+  Bass the left, Decay the whole. The low and high cuts, which filter the
+  reverb's output and so leave the RT60 alone, dim the steps they remove
+  (by their response at each step's centre), shade their band and draw a
+  dashed, labelled line at their frequency. Above it, the light: a glow that follows
   the tail's energy as it plays (blue-white in Heaven), a steady pale halo
   when frozen, when every step runs off the top and the flight's top edge
   glows, breathing with the Freeze halo. A read-out gives the RT60 at

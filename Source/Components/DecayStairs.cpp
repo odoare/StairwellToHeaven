@@ -30,6 +30,30 @@ namespace
     {
         return s < 10.0f ? juce::String (s, 2) + " s" : juce::String (s, 1) + " s";
     }
+
+    juce::String hertz (float hz)
+    {
+        return hz < 1000.0f ? juce::String (juce::roundToInt (hz)) + " Hz"
+                            : juce::String (hz / 1000.0f, hz < 10000.0f ? 2 : 1) + " kHz";
+    }
+
+    /** The low and high cuts' gain at `hz` (the engine's 12 dB/octave
+        Butterworth high- and low-pass; 1 where a cut is off). */
+    float cutGain (double hz, float lowCutHz, float highCutHz)
+    {
+        double g = 1.0;
+        if (lowCutHz > sth::StairwellEngine::lowCutOffHz)
+        {
+            const double r = std::pow (hz / lowCutHz, 2.0);
+            g *= r / std::sqrt (1.0 + r * r);
+        }
+        if (highCutHz < sth::StairwellEngine::highCutOffHz)
+        {
+            const double r = std::pow (hz / highCutHz, 2.0);
+            g /= std::sqrt (1.0 + r * r);
+        }
+        return (float) g;
+    }
 }
 
 DecayStairs::DecayStairs (std::function<Snapshot()> src) : source (std::move (src))
@@ -54,8 +78,11 @@ void DecayStairs::timerCallback()
     const auto rt60Before = rt60;
     const float midBefore = midRt60, yMaxBefore = yMax;
     const bool frozenBefore = frozen;
+    const float lowCutBefore = lowCutHz, highCutBefore = highCutHz;
 
     frozen = snap.params.freeze;
+    lowCutHz = snap.params.lowCutHz;
+    highCutHz = snap.params.highCutHz;
     float highest = 0.0f;
     for (int i = 0; i < numSteps; ++i)
     {
@@ -77,7 +104,8 @@ void DecayStairs::timerCallback()
     glow += (target > glow ? 0.5f : 0.08f) * (target - glow);
 
     auto differs = [] (float a, float b) { return ! (std::abs (a - b) <= 1.0e-3f * std::max (1.0f, std::abs (a))); };
-    bool layerChanged = frozen != frozenBefore || differs (yMax, yMaxBefore) || differs (midRt60, midBefore);
+    bool layerChanged = frozen != frozenBefore || differs (yMax, yMaxBefore) || differs (midRt60, midBefore)
+                        || differs (lowCutHz, lowCutBefore) || differs (highCutHz, highCutBefore);
     for (size_t i = 0; i < rt60.size() && ! layerChanged; ++i)
         layerChanged = differs (rt60[i], rt60Before[i]);
     // The steps or the scale moved: everything. Only the light: the plot,
@@ -161,6 +189,40 @@ void DecayStairs::paint (juce::Graphics& g)
     }
 }
 
+void DecayStairs::paintCut (juce::Graphics& g, juce::Rectangle<float> plot, float hz, bool on, bool isLow)
+{
+    using namespace sth;
+    if (! on)
+        return;
+    const float x = juce::jlimit (plot.getX(), plot.getRight(), freqToX (hz, plot));
+    const float edge = isLow ? plot.getX() : plot.getRight();
+    if (std::abs (x - edge) > 1.0f)
+    {
+        juce::ColourGradient shade (theme::stoneDeep.withAlpha (0.45f), edge, 0.0f,
+                                    theme::stoneDeep.withAlpha (0.0f), x, 0.0f, false);
+        g.setGradientFill (shade);
+        g.fillRect (juce::Rectangle<float>::leftTopRightBottom (std::min (x, edge), plot.getY(),
+                                                                std::max (x, edge), plot.getBottom()));
+    }
+
+    const auto colour = (frozen ? theme::frozen : accent).withAlpha (0.85f);
+    juce::Path line;
+    line.startNewSubPath (x, plot.getY() + 22.0f);
+    line.lineTo (x, plot.getBottom());
+    juce::Path dashed;
+    const float dashes[] = { 4.0f, 3.0f };
+    juce::PathStrokeType (1.0f).createDashedStroke (dashed, line, dashes, 2);
+    g.setColour (colour);
+    g.fillPath (dashed);
+
+    g.setFont (juce::FontOptions (10.0f));
+    const auto label = (isLow ? "Low cut " : "High cut ") + hertz (hz);
+    constexpr float w = 90.0f;
+    const auto box = isLow ? juce::Rectangle<float> (x + 3.0f, plot.getY() + 22.0f, w, 12.0f)
+                           : juce::Rectangle<float> (x - 3.0f - w, plot.getY() + 22.0f, w, 12.0f);
+    g.drawText (label, box, isLow ? juce::Justification::centredLeft : juce::Justification::centredRight, false);
+}
+
 void DecayStairs::paintLayer (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Rectangle<float> plot)
 {
     using namespace sth;
@@ -208,7 +270,21 @@ void DecayStairs::paintLayer (juce::Graphics& g, juce::Rectangle<float> bounds, 
         g.fillRect (step.withHeight (1.5f));
         g.setColour (theme::stoneDeep.withAlpha (0.6f));
         g.drawVerticalLine ((int) x1, top, plot.getBottom());
+
+        // Past a cut, the step fades into the dark: what the tail keeps of
+        // it, through the low and high cuts (at the step's centre).
+        const float kept = cutGain (stepCentreHz (i), lowCutHz, highCutHz);
+        if (kept < 0.99f)
+        {
+            g.setColour (theme::stoneDeep.withAlpha (0.8f * (1.0f - kept)));
+            g.fillRect (step);
+        }
     }
+
+    // The cuts: a shade over what they remove, a line at their frequency,
+    // and its value under the read-out.
+    paintCut (g, plot, lowCutHz, lowCutHz > StairwellEngine::lowCutOffHz, true);
+    paintCut (g, plot, highCutHz, highCutHz < StairwellEngine::highCutOffHz, false);
 
     // The read-out.
     g.setFont (juce::FontOptions (13.0f, juce::Font::bold));

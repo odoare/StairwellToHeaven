@@ -60,6 +60,7 @@ namespace sth::tips::global
     inline constexpr auto outputMeter = "Output level (left, right), after Mix and Gain: the bar is the RMS, the line the peak held a second.";
     inline constexpr auto stairs    = "The decay stairs: one step per third of an octave, its height the time the tail lasts there. "
                                       "Damping lowers the steps on the right, Bass raises or lowers them on the left. "
+                                      "The low and high cuts dim the steps they remove (dashed lines). "
                                       "The light at the top is the tail itself.";
     inline constexpr auto reflections = "The early reflections: time runs up from the dry sound at the bottom, one circle per "
                                         "reflection, left or right as it is heard (its size the level, darker when duller). "

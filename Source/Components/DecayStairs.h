@@ -8,6 +8,8 @@
     Damping lowers the steps on the right, Bass raises or lowers them on the
     left, Decay lifts the whole flight. Frozen, every step runs off the top
     into the light, and the top edge glows (breathing with the Freeze halo).
+    The low and high cuts (on the reverb's output, so they leave the RT60
+    alone) dim the steps they remove, with a dashed line at their frequency.
 
     Above the stairs, the light: a glow whose brightness follows the tail's
     energy as it plays (the engine's meter), a pale blue halo while frozen.
@@ -62,6 +64,10 @@ private:
         the parameters, not with the tail (painted into `layer`). */
     void paintLayer (juce::Graphics& g, juce::Rectangle<float> bounds, juce::Rectangle<float> plot);
 
+    /** One cut (part of the layer): a shade over the band it removes, a
+        dashed line at its frequency, labelled. Nothing when it is off. */
+    void paintCut (juce::Graphics& g, juce::Rectangle<float> plot, float hz, bool on, bool isLow);
+
     /** The plot (the stairs and their light), inside the frame and labels. */
     juce::Rectangle<float> plotArea() const
     {
@@ -73,6 +79,7 @@ private:
     std::function<Snapshot()> source;
     std::array<float, numSteps> rt60 {};
     float midRt60 = 0.0f, yMax = 4.0f, glow = 0.0f, glowDrawn = 0.0f;
+    float lowCutHz = 20.0f, highCutHz = 20000.0f;
     bool frozen = false;
     juce::Colour accent = sth::theme::accent, light = sth::theme::glow;
 
