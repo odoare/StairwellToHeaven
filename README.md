@@ -80,6 +80,11 @@ The macOS build is a universal binary (Apple Silicon and Intel), from macOS
 
 ## Building
 
+On Linux, `make` builds the plugins (Release, in `build/`) and `make install`
+copies them in: VST3 to `~/.vst3`, CLAP to `~/.clap`, the standalone app to `~/bin`. `make uninstall`
+removes them. The rest of this section is the plain CMake build that the
+Makefile wraps.
+
 Needs CMake 3.22+ and a C++17 compiler (and on Linux the usual JUCE
 dependencies: ALSA, X11, freetype, fontconfig, GL, libxi, libegl).
 

@@ -2,6 +2,15 @@
 
 Newest first. Items that came from `todo.md` keep their number.
 
+## GUI size (2026-12-18; not built or tried yet)
+
+A gear in the top bar (`fxme::GuiScaleGearButton`, between the "?" and the
+info button, recoloured with the floor in `applyAccent`) opens a small settings
+callout with the GUI size, 50 to 200 %: the whole window and everything in it,
+saved machine-wide in StairwellToHeaven.settings (`guiScale`) and applied at
+once to every open window. The editor derives from `fxme::ScalableEditor`
+(FxmeTools, `components/ScalableEditor.h`); the layout code is unchanged.
+
 ## The version comes from the git tag (2026-11-18)
 
 The version was set by hand in `project()` (0.1.0), and the macOS installer

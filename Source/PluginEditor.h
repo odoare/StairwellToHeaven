@@ -54,7 +54,7 @@
 #include "Components/ReflectionsView.h"
 #include "Components/HaloButton.h"
 
-class StairwellAudioProcessorEditor : public juce::AudioProcessorEditor,
+class StairwellAudioProcessorEditor : public fxme::ScalableEditor,   // the GUI size, behind the gear
                                       private juce::Timer
 {
 public:
@@ -83,6 +83,7 @@ private:
     fxme::TopBar topBar { sth::theme::displayName, "Algorithmic reverb", STH_VERSION_DISPLAY, logoImage() };
     fxme::PresetBarComponent presetBar { processor.getPresetManager() };
     fxme::AccentToggle tooltipsButton;
+    fxme::GuiScaleGearButton gearButton { sth::appProperties() };   // the GUI size
     fxme::InfoButton infoButton;
 
     FloorIndicator floorIndicator;

@@ -48,7 +48,7 @@ namespace
 }
 
 StairwellAudioProcessorEditor::StairwellAudioProcessorEditor (StairwellAudioProcessor& p)
-    : AudioProcessorEditor (&p), processor (p),
+    : fxme::ScalableEditor (p, appProperties()), processor (p),
       floorIndicator ([this]
                       {
                           FloorIndicator::State st;
@@ -112,7 +112,10 @@ StairwellAudioProcessorEditor::StairwellAudioProcessorEditor (StairwellAudioProc
     tooltipsButton.onClick = [this] { setUiTooltips (tooltipsButton.getToggleState()); };
     infoButton.setColours ({ theme::accent, theme::text, theme::stone, theme::panelLine });
     infoButton.setInfo (theme::displayName, helpBody);
-    topBar.setRightControls ({ { &presetBar, 236 }, { &tooltipsButton, 24 }, { &infoButton, 22 } });
+    gearButton.setAccent (theme::accent);
+    gearButton.setTooltip (tips::global::gear);
+    topBar.setRightControls ({ { &presetBar, 236 }, { &tooltipsButton, 24 }, { &gearButton, 24 },
+                               { &infoButton, 22 } });
     topBar.setDecoration (assetImage ("icon_png"));
     topBar.setTitleImage (assetImage ("title_png"));
     topBar.onLogoClicked = [this] { splash.show (-1); };
@@ -257,6 +260,7 @@ void StairwellAudioProcessorEditor::applyAccent (juce::Colour a)
     topBar.setAccentColour (a);
     presetBar.setAccentColour (a);
     tooltipsButton.setAccent (a, theme::dimText);
+    gearButton.setAccent (a);
     infoButton.setColours ({ a, theme::text, theme::stone, theme::panelLine });
     syncButton.setAccent (a, theme::dimText, theme::stoneLight);
     splash.setLinkColour (a);

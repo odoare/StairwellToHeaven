@@ -11,11 +11,10 @@ include_guard(GLOBAL)
 include(${CMAKE_CURRENT_LIST_DIR}/FxmeDeps.cmake)
 
 fxme_dependency(JUCE https://github.com/juce-framework/JUCE 9.0.4 SHALLOW)
-# TODO before the first release: bump to the FxmeTools commit that adds
-# dsp/TankReverb.h and dsp/EarlyReflections.h (not pushed when this was
-# written; the sibling clone has them).
+# FxmeTools brings dsp/TankReverb.h, dsp/EarlyReflections.h (core) and the
+# GUI size (components/ScalableEditor.h).
 fxme_dependency(FxmeTools https://github.com/odoare/FxmeTools
-    e4807f4a26d0c8fee20f06f9297fdda2a369f394)
+    )
 # CLAP format (fxmetools_add_clap). Its last tag predates JUCE 9 support:
 # pinned to a commit. Brings the clap and clap-helpers submodules along.
 fxme_dependency(ClapJuceExtensions https://github.com/free-audio/clap-juce-extensions

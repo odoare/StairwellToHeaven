@@ -68,4 +68,6 @@ namespace sth::tips::global
     inline constexpr auto floorIndicator = "The floor sounding now. An arrow lights while the reverb travels to another "
                                            "floor: the new space takes the sound at once while the old one's tail fades out.";
     inline constexpr auto tooltips  = "Hover help on the controls: on or off.";
+    inline constexpr auto gear      = "Settings: the size of the window and everything in it, "
+                                      "from 50 to 200 % (for every instance).";
 }
